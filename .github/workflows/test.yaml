@@ -2,6 +2,10 @@
 name: test
 
 on:
+
+  # This run on the pull request
+  pull_request:
+
   # !!!
   # The events below run in the context of the default branch.
   # This mean that you need to have the code merged in the main branch.
@@ -38,7 +42,6 @@ jobs:
         with:
           app-id: ${{ vars.GH_HOOKS_APP_ID }}
           private-key: ${{ secrets.GH_HOOKS_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
 
       - name: Run twisted-gh-hooks action for self-testing
         uses: ./
