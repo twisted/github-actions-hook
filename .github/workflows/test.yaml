@@ -3,7 +3,9 @@ name: test
 
 on:
 
-  # This run on the pull request
+  # This runs on a pull request only to check the python environment.
+  # It will not trigger any action, since actions are only triggered by
+  # comments or review submissions.
   pull_request:
 
   # !!!

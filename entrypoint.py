@@ -89,11 +89,13 @@ def handle_pr_comment(event):
         print("Not a PR comment.")
         return
 
+
+    # When there is no message, the event uses None, so we default to an empty string.
     if is_pr_review:
-        message = review["body"]
+        message = review["body"] or ""
         number = event["pull_request"]["number"]
     else:
-        message = comment["body"]
+        message = comment["body"] or ""
         number = event["issue"]["number"]
 
     if is_needs_review(message):
