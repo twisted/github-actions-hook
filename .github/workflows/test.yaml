@@ -2,6 +2,12 @@
 name: test
 
 on:
+
+  # This runs on a pull request only to check the python environment.
+  # It will not trigger any action, since actions are only triggered by
+  # comments or review submissions.
+  pull_request:
+
   # !!!
   # The events below run in the context of the default branch.
   # This mean that you need to have the code merged in the main branch.
@@ -30,7 +36,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-
       # The default GITHUB_TOKEN has limited access and can't access the
       # twisted-contributors team members.
       - name: Generate App Token (for org team review requests)
@@ -39,7 +44,6 @@ jobs:
         with:
           client-id: ${{ vars.GH_HOOKS_APP_ID }}
           private-key: ${{ secrets.GH_HOOKS_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
 
       - name: Run twisted-gh-hooks action for self-testing
         uses: ./

@@ -89,23 +89,25 @@ def handle_pr_comment(event):
         print("Not a PR comment.")
         return
 
+    # When there is no message, the event uses None, so we default to an empty string.
     if is_pr_review:
-        message = review["body"]
+        message = review["body"] or ""
         number = event["pull_request"]["number"]
     else:
-        message = comment["body"]
+        message = comment["body"] or ""
         number = event["issue"]["number"]
 
+    current_labels = get_labels(event)
     if is_needs_review(message):
-        set_needs_review(number)
+        set_needs_review(number, current_labels)
         return
 
     if is_needs_changes(message, review):
-        set_needs_changes(number)
+        set_needs_changes(number, current_labels)
         return
 
     if is_pr_review and is_needs_merge(review):
-        set_needs_merge(number)
+        set_needs_merge(number, current_labels)
         return
 
     print("Nothing done")
@@ -143,36 +145,33 @@ def is_needs_merge(review: dict) -> bool:
     return False
 
 
-def set_needs_review(number: int):
+def set_needs_review(number: int, current_labels: set[str]):
     """
     Update labels for needs-review state.
     """
-    current_labels = get_labels(number)
     set_labels(number, get_needs_review_labels(current_labels))
     request_review(number)
     print("Set to needs-review")
 
 
-def set_needs_changes(number: int):
+def set_needs_changes(number: int, current_labels: set[str]):
     """
     Update labels for needs-changes state.
     """
-    current_labels = get_labels(number)
     set_labels(number, get_needs_changes_labels(current_labels))
     remove_review_request(number)
     print("Set to needs-changes")
 
 
-def set_needs_merge(number: int):
+def set_needs_merge(number: int, current_labels: set[str]):
     """
     Update labels for needs-merge state.
     """
-    current_labels = get_labels(number)
     set_labels(number, get_needs_merge_labels(current_labels))
     print("Set to needs-merge")
 
 
-def get_needs_review_labels(current_labels: set) -> set:
+def get_needs_review_labels(current_labels: set[str]) -> set[str]:
     """
     Keep existing labels, remove needs-merge or needs-changes and set needs-review.
     """
@@ -183,7 +182,7 @@ def get_needs_review_labels(current_labels: set) -> set:
     return labels
 
 
-def get_needs_changes_labels(current_labels: set) -> set:
+def get_needs_changes_labels(current_labels: set[str]) -> set[str]:
     """
     Keep existing labels, remove needs-merge or needs-review and set needs-changes.
     """
@@ -194,7 +193,7 @@ def get_needs_changes_labels(current_labels: set) -> set:
     return labels
 
 
-def get_needs_merge_labels(current_labels: set) -> set:
+def get_needs_merge_labels(current_labels: set[str]) -> set[str]:
     """
     Keep existing labels, remove needs-changes or needs-review and set needs-merge.
     """
@@ -205,15 +204,15 @@ def get_needs_merge_labels(current_labels: set) -> set:
     return labels
 
 
-def get_labels(number: int) -> set:
+def get_labels(event: dict) -> set[str]:
     """
-    Get the labels for a given PR number.
+    Extract current PR label names directly from the webhook event payload.
     """
-    response = github_api(f"repos/{GITHUB_REPOSITORY}/issues/{number}/labels")
-    return {label["name"] for label in response}
+    target = event.get("pull_request") or event.get("issue") or {}
+    return {label["name"] for label in target.get("labels", [])}
 
 
-def set_labels(number: int, labels: set):
+def set_labels(number: int, labels: set[str]):
     """
     Set the labels for a given PR number.
     """

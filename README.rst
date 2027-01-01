@@ -12,6 +12,8 @@ During development, we might have other tools like black or ruff.
 Production
 ----------
 
+See .github/workflows/test.yaml for how to deploy it for a separate repo.
+
 Note that the actions will run "in the background" and you will not see any status as part of the PR.
 You can view the runs as part of the "Actions" page of each repo.
 Ex https://github.com/twisted/github-actions-hook/actions
