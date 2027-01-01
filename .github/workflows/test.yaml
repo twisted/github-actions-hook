@@ -30,7 +30,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-
       # The default GITHUB_TOKEN has limited access and can't access the
       # twisted-contributors team members.
       - name: Generate App Token (for org team review requests)
